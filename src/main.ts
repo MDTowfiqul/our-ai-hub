@@ -718,7 +718,6 @@ type ModalMode =
   | { kind: "update" }
   | { kind: "community"; loading: boolean; data: CommunityQrInfo | null; error?: string }
   | { kind: "thanks"; loading: boolean; data: SpecialThanksInfo | null; error?: string }
-  | { kind: "sponsor" }
   | { kind: "cue-auth"; providerId?: ProviderId; uuid: string }
   | {
       kind: "custom-provider";
@@ -2099,7 +2098,6 @@ const ICON_PANEL_RIGHT_CLOSE = `<svg width="16" height="16" viewBox="0 0 24 24" 
 const ICON_CHEVRON_DOWN = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
 const ICON_CHEVRON_RIGHT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
 const ICON_COMMUNITY = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>`;
-const ICON_SPONSOR = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.2-8.5C1 9.1 2.7 5 6.5 5c2.2 0 4 1.2 5.5 3 1.5-1.8 3.3-3 5.5-3C21.3 5 23 9.1 21.2 12.5 19 16.5 12 21 12 21z"/></svg>`;
 const ICON_WIN_MIN = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4"><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
 const ICON_WIN_MAX = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="2.5" width="7" height="7" rx="0.8"/></svg>`;
 const ICON_WIN_CLOSE = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>`;
@@ -2328,7 +2326,7 @@ let nativeLanguageUpdate = Promise.resolve();
 
 function syncNativeLanguage(): Promise<void> {
   const language = getLanguage();
-  document.title = "MusePrime";
+  document.title = "Our AI Hub";
   nativeLanguageUpdate = nativeLanguageUpdate
     .then(() => invoke<void>("set_app_language", { language }))
     .catch(() => {});
@@ -4310,7 +4308,7 @@ async function openSpecialThanksModal(force = false): Promise<void> {
 }
 
 function renderAppLogoSvg(className: string): string {
-  return `<img class="${escapeHtml(className)}" src="/museprime-logo-rounded.png" alt="MusePrime" draggable="false" style="border-radius:22%;object-fit:cover;" />`;
+  return `<img class="${escapeHtml(className)}" src="/our-ai-hub-logo-rounded.png" alt="Our AI Hub" draggable="false" style="border-radius:22%;object-fit:cover;" />`;
 }
 
 function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
@@ -4533,9 +4531,6 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
         <button id="community-btn" class="wx-rail-util-btn" title="${tHtml("Community")}" type="button">
           ${ICON_COMMUNITY}
         </button>
-        <button id="sponsor-btn" class="wx-rail-util-btn" title="${tHtml("Token 赞助 · 支持项目持续维护")}" type="button">
-          ${ICON_SPONSOR}
-        </button>
         <button id="settings-btn" class="wx-rail-util-btn ${state.globalShortcutError || updateState.result?.hasUpdate ? "has-warn" : ""}" title="${state.globalShortcutError ? escapeHtml(state.globalShortcutError) : t("设置与外观")}" type="button">
           ${ICON_SETTINGS}
           ${state.globalShortcutError || updateState.result?.hasUpdate ? `<span class="warn-dot" aria-hidden="true"></span>` : ""}
@@ -4683,7 +4678,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
     <header class="glass-topbar" data-wx-drag="1">
       <div class="glass-topbar-left" data-wx-drag="1">
         ${renderAppLogoSvg("glass-topbar-brand-img")}
-        <span class="glass-topbar-title">${"MusePrime"}</span>
+        <span class="glass-topbar-title">${"Our AI Hub"}</span>
         <div class="lg-topbar-nav-chips">
           <button class="lg-topbar-chip ${desktopTab === "hub" ? "active" : ""}" data-desktop-tab="hub" type="button">Hub</button>
           <button class="lg-topbar-chip ${desktopTab === "chats" ? "active" : ""}" data-desktop-tab="chats" type="button">Chats</button>
@@ -4698,7 +4693,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
         ${remoteCount > 0 ? `<span class="wx-stage-route-pill">💻 ${remoteCount}</span>` : ""}
       </div>
       <div class="glass-topbar-right">
-        <button class="glass-icon-pill ${isPrivacyPinEnabled() ? "active" : ""}" data-ph-action="lock" title="${isPrivacyPinEnabled() ? "Lock MusePrime workspace" : "Set Privacy PIN Lock"}" type="button">${ICON_PH_LOCK}</button>
+        <button class="glass-icon-pill ${isPrivacyPinEnabled() ? "active" : ""}" data-ph-action="lock" title="${isPrivacyPinEnabled() ? "Lock Our AI Hub workspace" : "Set Privacy PIN Lock"}" type="button">${ICON_PH_LOCK}</button>
         <button id="glass-cmd-palette-btn" class="glass-cmd-pill" title="${tHtml("打开快速命令与搜索")}" type="button">
           <span>${tHtml("命令")}</span>
           <span class="glass-cmd-kbd">${kbdText}</span>
@@ -8129,23 +8124,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
         <div class="modal-card">
           <div class="modal-title">Community</div>
-          <div class="modal-desc">No community group is set up for MusePrime yet.</div>
-          <div class="modal-footer">
-            <button id="modal-cancel-btn" class="btn primary" type="button">${tHtml("关闭")}</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-  if (modal.kind === "sponsor") {
-    return `
-      <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
-        <div class="modal-card sponsor-modal-card">
-          <div class="modal-title">Support MusePrime</div>
-          <div class="modal-desc">Support MusePrime via Binance Pay — scan the QR code with the Binance app. Thank you!<br><br>Made with ❤️ by <b>Shihab Mahmud</b> 🇧🇩<br><a href="https://github.com/shihabx01" target="_blank" rel="noreferrer">GitHub</a> · <a href="https://www.facebook.com/rm.shihab.37" target="_blank" rel="noreferrer">Facebook</a></div>
-          <div class="sponsor-qr-grid">
-            <img class="sponsor-qr-img" src="/sponsor-binance.png" alt="Binance Pay QR code to support MusePrime" />
-          </div>
+          <div class="modal-desc">No community group is set up for Our AI Hub yet.</div>
           <div class="modal-footer">
             <button id="modal-cancel-btn" class="btn primary" type="button">${tHtml("关闭")}</button>
           </div>
@@ -8204,7 +8183,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             ${renderThanksSection(t("QQ 用户"), "qq", info?.qq ?? [])}
             ${renderThanksSection(t("WeChat supporters"), "wechat", info?.wechat ?? [])}
             ${renderThanksSection(t("Alipay supporters"), "alipay", info?.alipay ?? [])}
-            ${renderThanksSection(t("Binance supporters"), "binance", info?.binance ?? [])}
           </div>
         `;
     return `
@@ -8217,7 +8195,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
           <div class="modal-footer">
             <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
-            <button id="thanks-open-sponsor-btn" class="btn" type="button">${tHtml("Token 赞助")}</button>
             <button id="thanks-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("Refresh list")}</button>
           </div>
         </div>
@@ -9395,10 +9372,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                   <button id="settings-community-btn" class="settings-nav-link" type="button" title="${tHtml("Community")}">
                     <span class="settings-nav-link-icon">${ICON_COMMUNITY}</span>
                     <span>${tHtml("AI 交流群")}</span>
-                  </button>
-                  <button id="settings-sponsor-btn" class="settings-nav-link" type="button" title="${tHtml("Sponsor")}">
-                    <span class="settings-nav-link-icon">${ICON_SPONSOR}</span>
-                    <span>${tHtml("Token 赞助")}</span>
                   </button>
                   <button id="settings-update-btn" class="settings-nav-link" type="button">
                     <span class="settings-nav-link-icon">${ICON_UPDATE}</span>
@@ -11744,7 +11717,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
       { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
       { label: t("加入 AI 交流群"), tag: t("社区"), action: "open-community" },
-      { label: t("Token 赞助支持"), tag: t("赞赏"), action: "open-sponsor" },
     ];
     for (const qc of quickCmds) {
       if (!q || qc.label.toLowerCase().includes(q)) {
@@ -12615,7 +12587,7 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
 
   return `
     <div class="mobile-im-header wx-mob-header">
-      <div class="mobile-im-title">${"MusePrime"}</div>
+      <div class="mobile-im-title">${"Our AI Hub"}</div>
       <div class="mobile-im-header-actions">
         <button id="mobile-chat-sort-toggle-btn" class="ghost-icon-btn mobile-sort-btn ${desktopChatSortMode === "recent" ? "active" : ""}" data-chat-sort-toggle="1" type="button" title="${desktopChatSortMode === "recent" ? tHtml("当前：新消息置前（点击切回固定顺序）") : tHtml("当前：固定顺序，可拖动排序（点击切为新消息置前）")}" aria-label="${tHtml("消息列表排序")}">${ICON_SORT}<span>${desktopChatSortMode === "recent" ? tHtml("最近") : tHtml("固定")}</span></button>
         <button id="mobile-quick-menu-btn" class="ghost-icon-btn mobile-plus-btn" type="button" title="${tHtml("快捷菜单")}" aria-label="${tHtml("快捷菜单")}">${ICON_PLUS}</button>
@@ -13048,14 +13020,6 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
             <span class="me-cell-main">
               <span class="me-cell-label">${tHtml("AI 交流群")}</span>
               <span class="me-cell-sub">${tHtml("Community")}</span>
-            </span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="sponsor-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_SPONSOR}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("Token 赞助")}</span>
-              <span class="me-cell-sub">${tHtml("Sponsor")}</span>
             </span>
             <span class="me-cell-arrow">›</span>
           </button>
@@ -17280,7 +17244,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
         content,
         tags: ["Compare"],
         pinned: false,
-        sourceLabel: "MusePrime Compare",
+        sourceLabel: "Our AI Hub Compare",
       });
     },
     onLockStateChange: () => {
@@ -18593,18 +18557,11 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     void openCommunityModal(false);
   });
 
-  document.querySelector("#sponsor-btn")?.addEventListener("click", () => {
-    if (modal.kind !== "none") return;
-    void setModal({ kind: "sponsor" });
-  });
 
   document.querySelector("#settings-community-btn")?.addEventListener("click", () => {
     void openCommunityModal(false);
   });
 
-  document.querySelector("#settings-sponsor-btn")?.addEventListener("click", () => {
-    void setModal({ kind: "sponsor" });
-  });
 
   document.querySelector("#settings-update-btn")?.addEventListener("click", async () => {
     await setModal({ kind: "update" });
@@ -18637,9 +18594,6 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     }
   });
 
-  document.querySelector("#thanks-open-sponsor-btn")?.addEventListener("click", () => {
-    void setModal({ kind: "sponsor" });
-  });
 
   document.querySelectorAll<HTMLButtonElement>("[data-copy-wechat]").forEach((btn) => {
     btn.addEventListener("click", (ev) => {
@@ -27510,8 +27464,6 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
         cycleThemeMode();
       } else if (act === "open-community") {
         await openCommunityModal(false);
-      } else if (act === "open-sponsor") {
-        await setModal({ kind: "sponsor" });
       } else if (act && snapshot && !isMobilePlatform(snapshot.platform)) {
         const extCtx = buildDesktopExtensionContext(snapshot);
         for (const ext of getDesktopExtensions()) {

@@ -515,9 +515,9 @@ export function renderPrimeHomeView(
           ? `
         <header class="ph-mobile-topbar">
           <div class="ph-brand-lockup">
-            <img src="/museprime-logo-rounded.png" alt="MusePrime" class="ph-app-mark" draggable="false" />
+            <img src="/our-ai-hub-logo-rounded.png" alt="Our AI Hub" class="ph-app-mark" draggable="false" />
             <div>
-              <div class="ph-app-title">MusePrime</div>
+              <div class="ph-app-title">Our AI Hub</div>
               <div class="ph-app-subtitle">All AI accounts, one workspace</div>
             </div>
           </div>
@@ -530,7 +530,7 @@ export function renderPrimeHomeView(
           : `
         <header class="ph-desktop-header">
           <div class="ph-brand-lockup">
-            <img src="/museprime-logo-rounded.png" alt="MusePrime" class="ph-app-mark" draggable="false" />
+            <img src="/our-ai-hub-logo-rounded.png" alt="Our AI Hub" class="ph-app-mark" draggable="false" />
             <div>
               <h1 class="ph-desktop-title">Prime Workspace</h1>
               <p class="ph-desktop-sub">Unlimited isolated AI accounts · Muse, ChatGPT, Gemini, Claude, DeepSeek, Grok &amp; Manus</p>
@@ -1048,10 +1048,10 @@ export function renderPrivacyLockOverlay(): string {
     .join("");
   const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"];
   return `
-    <div class="ph-lock-overlay" role="dialog" aria-modal="true" aria-label="MusePrime Privacy Lock">
+    <div class="ph-lock-overlay" role="dialog" aria-modal="true" aria-label="Our AI Hub Privacy Lock">
       <div class="ph-lock-card">
-        <img src="/museprime-logo-rounded.png" alt="MusePrime" class="ph-lock-logo" draggable="false" />
-        <h2 class="ph-lock-title">MusePrime Locked</h2>
+        <img src="/our-ai-hub-logo-rounded.png" alt="Our AI Hub" class="ph-lock-logo" draggable="false" />
+        <h2 class="ph-lock-title">Our AI Hub Locked</h2>
         <p class="ph-lock-sub">Enter your 4-digit PIN to unlock your AI sessions</p>
         <div class="ph-pin-dots">${dots}</div>
         ${privacyPinError ? `<div class="ph-pin-err">${escapeHtml(privacyPinError)}</div>` : `<div class="ph-pin-err-spacer"></div>`}
