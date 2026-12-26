@@ -8,12 +8,14 @@
 
 ### One app. Every Muse account. Zero tab chaos.
 
-A free, local-first multi-account client for **Muse** on **Windows**, **Android**, and **iOS** —<br />
+A free, local-first multi-account client for **Muse** on **Windows**, **Linux**, **Android**, and **iOS** —<br />
 no browser tab clutter, no ads, no extra sign-up.
 
 <br />
 
 [![Download for Windows](https://img.shields.io/badge/Download_for-Windows_x64-2563eb?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/shihabx01/museprime/releases/latest)
+&nbsp;
+[![Download for Linux](https://img.shields.io/badge/Download_for-Linux_x64-f59e0b?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/shihabx01/museprime/releases/latest)
 &nbsp;
 [![Download for Android](https://img.shields.io/badge/Download_for-Android_APK-16a34a?style=for-the-badge&logo=android&logoColor=white)](https://github.com/shihabx01/museprime/releases/latest)
 &nbsp;
@@ -24,7 +26,7 @@ no browser tab clutter, no ads, no extra sign-up.
 [![Release](https://img.shields.io/github/v/release/shihabx01/museprime?style=flat-square&color=2563eb&label=Version)](https://github.com/shihabx01/museprime/releases)
 [![Total Downloads](https://img.shields.io/github/downloads/shihabx01/museprime/total?style=flat-square&color=10b981&label=Downloads)](https://github.com/shihabx01/museprime/releases)
 [![Latest Downloads](https://img.shields.io/github/downloads/shihabx01/museprime/latest/total?style=flat-square&color=0ea5e9&label=Latest)](https://github.com/shihabx01/museprime/releases/latest)
-[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Android%20%7C%20iOS-0ea5e9?style=flat-square)](#%EF%B8%8F-download)
+[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-0ea5e9?style=flat-square)](#%EF%B8%8F-download)
 [![License](https://img.shields.io/badge/License-Apache_2.0-10b981?style=flat-square)](LICENSE)
 [![Build & Release](https://github.com/shihabx01/museprime/actions/workflows/release.yml/badge.svg)](https://github.com/shihabx01/museprime/actions/workflows/release.yml)
 [![Stars](https://img.shields.io/github/stars/shihabx01/museprime?style=social)](https://github.com/shihabx01/museprime/stargazers)
@@ -101,6 +103,7 @@ no browser tab clutter, no ads, no extra sign-up.
 | Platform | Package | Requirements | Latest Release |
 | :--- | :--- | :--- | :--- |
 | 🪟 **Windows** | MSI / Portable ZIP / `.exe` | Windows 10 / 11 (x64) | [**Download Latest (MSI / ZIP)**](https://github.com/shihabx01/museprime/releases/latest) |
+| 🐧 **Linux** | AppImage & `.deb` | Ubuntu 22.04+ / Debian / Arch / Fedora (x64) | [**Download Latest (`.AppImage` / `.deb`)**](https://github.com/shihabx01/museprime/releases/latest) |
 | 🤖 **Android** | Universal Signed APK (`.apk`) | Android 7.0+ (ARM64 & ARMv7a) | [**Download Latest `.apk`**](https://github.com/shihabx01/museprime/releases/latest) |
 | 🍎 **iOS** | Unsigned Sideload IPA (`.ipa`) | iOS 16.0+ (arm64 iPhone) | [**Download Latest `.ipa`**](https://github.com/shihabx01/museprime/releases/latest) · [**AltStore / SideStore Source**](https://raw.githubusercontent.com/shihabx01/museprime/main/altstore.json) |
 | 💻 **macOS** | Source build | macOS 14+ | [Build from source](#%EF%B8%8F-building-from-source) |
