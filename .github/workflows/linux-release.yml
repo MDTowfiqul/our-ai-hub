@@ -7,9 +7,6 @@ on:
         description: "Release tag to build & attach Linux packages for (leave empty for latest release)"
         required: false
         default: ""
-  workflow_run:
-    workflows: ["Build & Release (Windows + Android)"]
-    types: [completed]
 
 permissions:
   contents: write
@@ -18,7 +15,7 @@ permissions:
 jobs:
   linux:
     name: Linux x86_64 (AppImage + deb)
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -99,7 +96,7 @@ jobs:
       - name: Fetch sing-box Linux x86_64 sidecar binary
         run: node scripts/fetch-sing-box.mjs --targets x86_64-unknown-linux-gnu
 
-      - name: Build MusePrime Linux (.deb + .AppImage)
+      - name: Build Our AI Hub Linux (.deb + .AppImage)
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: npm run tauri -- build --bundles deb,appimage --config src-tauri/tauri.desktop.conf.json --ci
@@ -122,20 +119,20 @@ jobs:
             find src-tauri/target/release/bundle -maxdepth 3 || true
             exit 1
           fi
-          cp "$deb" "out/MusePrime_${VER}_amd64.deb"
-          cp "$appimage" "out/MusePrime_${VER}_x86_64.AppImage"
-          chmod +x "out/MusePrime_${VER}_x86_64.AppImage"
-          dpkg-deb --info "out/MusePrime_${VER}_amd64.deb" | head -n 20
-          file "out/MusePrime_${VER}_x86_64.AppImage"
+          cp "$deb" "out/OurAIHub_${VER}_amd64.deb"
+          cp "$appimage" "out/OurAIHub_${VER}_x86_64.AppImage"
+          chmod +x "out/OurAIHub_${VER}_x86_64.AppImage"
+          dpkg-deb --info "out/OurAIHub_${VER}_amd64.deb" | head -n 20
+          file "out/OurAIHub_${VER}_x86_64.AppImage"
           ls -lh out
 
       - name: Upload Linux packages artifact
         uses: actions/upload-artifact@v4
         with:
-          name: museprime-linux-x64
+          name: our-ai-hub-linux-x64
           path: |
-            out/MusePrime_*_amd64.deb
-            out/MusePrime_*_x86_64.AppImage
+            out/OurAIHub_*_amd64.deb
+            out/OurAIHub_*_x86_64.AppImage
           if-no-files-found: error
 
       - name: Attach Linux packages to GitHub Release
@@ -145,27 +142,27 @@ jobs:
           VER: ${{ steps.target.outputs.version }}
         run: |
           set -euo pipefail
-          DEB="out/MusePrime_${VER}_amd64.deb"
-          APPIMAGE="out/MusePrime_${VER}_x86_64.AppImage"
+          DEB="out/OurAIHub_${VER}_amd64.deb"
+          APPIMAGE="out/OurAIHub_${VER}_x86_64.AppImage"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$DEB" "$APPIMAGE" --clobber
             BODY="$(gh release view "$TAG" --json body -q .body)"
-            if ! printf '%s' "$BODY" | grep -q "MusePrime_${VER}_x86_64.AppImage"; then
+            if ! printf '%s' "$BODY" | grep -q "OurAIHub_${VER}_x86_64.AppImage"; then
               python3 - "$VER" <<'PY' > updated_body.md
           import os, subprocess, sys
           ver = sys.argv[1]
           tag = os.environ["TAG"]
           body = subprocess.check_output(["gh", "release", "view", tag, "--json", "body", "-q", ".body"], text=True)
           linux_rows = (
-              f"| 🐧 **Linux x64 (AppImage — Universal, All Distros)** | `MusePrime_{ver}_x86_64.AppImage` |\n"
-              f"| 🐧 **Linux x64 (Debian / Ubuntu / Mint `.deb`)** | `MusePrime_{ver}_amd64.deb` |"
+              f"| 🐧 **Linux x64 (AppImage — Universal, All Distros)** | `OurAIHub_{ver}_x86_64.AppImage` |\n"
+              f"| 🐧 **Linux x64 (Debian / Ubuntu / Mint `.deb`)** | `OurAIHub_{ver}_amd64.deb` |"
           )
           linux_note = (
-              f"\n> **Linux Note:** For `.AppImage`, run `chmod +x MusePrime_{ver}_x86_64.AppImage && ./MusePrime_{ver}_x86_64.AppImage`. "
-              f"On Ubuntu / Debian / Linux Mint / Pop!_OS, install with `sudo apt install ./MusePrime_{ver}_amd64.deb`.\n"
+              f"\n> **Linux Note:** For `.AppImage`, run `chmod +x OurAIHub_{ver}_x86_64.AppImage && ./OurAIHub_{ver}_x86_64.AppImage`. "
+              f"On Ubuntu / Debian / Linux Mint / Pop!_OS, install with `sudo apt install ./OurAIHub_{ver}_amd64.deb`.\n"
           )
-          ios_marker = f"`MusePrime_{ver}_ios.ipa` |"
-          apk_marker = f"`MusePrime_{ver}_android.apk` |"
+          ios_marker = f"`OurAIHub_{ver}_ios.ipa` |"
+          apk_marker = f"`OurAIHub_{ver}_android.apk` |"
           if ios_marker in body:
               body = body.replace(ios_marker, ios_marker + "\n" + linux_rows, 1)
           elif apk_marker in body:
