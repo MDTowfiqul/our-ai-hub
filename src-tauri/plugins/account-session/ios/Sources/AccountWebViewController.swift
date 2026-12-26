@@ -1575,8 +1575,8 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
           self.presentDownloadCompletedAlert(
             destination: destination,
             message: AccountSessionLanguage.text(
-              "已保存到相册，并备份至「文件」→「MusePrime」→ Downloads：\(filename)",
-              "Saved to Photos and Files → MusePrime → Downloads: \(filename)"
+              "已保存到相册，并备份至「文件」→「Our AI Hub」→ Downloads：\(filename)",
+              "Saved to Photos and Files → Our AI Hub → Downloads: \(filename)"
             )
           )
         } else {
@@ -1588,8 +1588,8 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
         self?.presentDownloadCompletedAlert(
           destination: destination,
           message: AccountSessionLanguage.text(
-            "已保存到「文件」→「MusePrime」→ Downloads：\(filename)",
-            "Saved in Files → MusePrime → Downloads: \(filename)"
+            "已保存到「文件」→「Our AI Hub」→ Downloads：\(filename)",
+            "Saved in Files → Our AI Hub → Downloads: \(filename)"
           )
         )
       }

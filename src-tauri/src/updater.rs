@@ -7,11 +7,11 @@ use tauri::Emitter;
 use url::Url;
 
 const LATEST_MANIFEST_URL: &str =
-  "https://github.com/shihabx01/museprime/releases/latest/download/latest.json";
+  "https://github.com/MDTowfiqul/our-ai-hub/releases/latest/download/latest.json";
 const GITHUB_LATEST_API_URL: &str =
-  "https://api.github.com/repos/shihabx01/museprime/releases/latest";
+  "https://api.github.com/repos/MDTowfiqul/our-ai-hub/releases/latest";
 const RELEASES_PAGE_URL: &str =
-  "https://github.com/shihabx01/museprime/releases";
+  "https://github.com/MDTowfiqul/our-ai-hub/releases";
 const RAW_SERVER_URL: &str = match option_env!("DIEHAO_SERVER_URL") {
   Some(v) => v,
   None => "",
@@ -258,11 +258,11 @@ fn default_filename_for_platform(version: &str, url: &str) -> String {
   }
   let ver = clean_version(version);
   match crate::platform::current_platform_name() {
-    "macos" => format!("MusePrime_{ver}_macos.app.tar.gz"),
-    "windows" => format!("MusePrime_{ver}_x64.msi"),
-    "android" => format!("MusePrime_{ver}_android.apk"),
-    "ios" => format!("MusePrime_{ver}_ios.ipa"),
-    _ => format!("MusePrime_{ver}.bin"),
+    "macos" => format!("OurAIHub_{ver}_macos.app.tar.gz"),
+    "windows" => format!("OurAIHub_{ver}_x64.msi"),
+    "android" => format!("OurAIHub_{ver}_android.apk"),
+    "ios" => format!("OurAIHub_{ver}_ios.ipa"),
+    _ => format!("OurAIHub_{ver}.bin"),
   }
 }
 
@@ -403,7 +403,7 @@ fn manifest_to_update_result(
 pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, String> {
   let current_version = app.package_info().version.to_string();
   let platform_key = crate::platform::current_platform_name();
-  let user_agent = format!("MusePrime/{current_version}");
+  let user_agent = format!("OurAIHub/{current_version}");
 
   if let Some(srv_url) = server_releases_url() {
     if let Ok((200..=299, body)) =
@@ -918,7 +918,7 @@ pub async fn download_and_install_update(
   let validated_url = validate_download_url(&req.download_url)?;
   let _guard = UpdateLockGuard::try_acquire()?;
   let current_version = app.package_info().version.to_string();
-  let user_agent = format!("MusePrime/{current_version}");
+  let user_agent = format!("OurAIHub/{current_version}");
   let fallback_name = default_filename_for_platform(&req.version, validated_url.as_str());
   let filename = sanitize_filename(req.filename.as_deref(), &fallback_name);
 

@@ -1,6 +1,6 @@
-# Contributing to MusePrime
+# Contributing to Our AI Hub
 
-Thanks for your interest in improving **MusePrime**!
+Thanks for your interest in improving **Our AI Hub**!
 
 ## Development Setup
 
