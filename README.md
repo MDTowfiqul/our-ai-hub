@@ -102,7 +102,7 @@ no browser tab clutter, no ads, no extra sign-up.
 
 | Platform | Package | Requirements | Latest Release |
 | :--- | :--- | :--- | :--- |
-| 🪟 **Windows** | MSI / Portable ZIP / `.exe` | Windows 10 / 11 (x64) | [**Download Latest (MSI / ZIP)**](https://github.com/shihabx01/museprime/releases/latest) |
+| 🪟 **Windows** | MSI Installer & Portable ZIP | Windows 10 / 11 (x64) | [**Download Latest (MSI / ZIP)**](https://github.com/shihabx01/museprime/releases/latest) |
 | 🐧 **Linux** | AppImage & `.deb` | Ubuntu 22.04+ / Debian / Arch / Fedora (x64) | [**Download Latest (`.AppImage` / `.deb`)**](https://github.com/shihabx01/museprime/releases/latest) |
 | 🤖 **Android** | Universal Signed APK (`.apk`) | Android 7.0+ (ARM64 & ARMv7a) | [**Download Latest `.apk`**](https://github.com/shihabx01/museprime/releases/latest) |
 | 🍎 **iOS** | Unsigned Sideload IPA (`.ipa`) | iOS 16.0+ (arm64 iPhone) | [**Download Latest `.ipa`**](https://github.com/shihabx01/museprime/releases/latest) · [**AltStore / SideStore Source**](https://raw.githubusercontent.com/shihabx01/museprime/main/altstore.json) |

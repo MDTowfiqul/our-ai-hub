@@ -259,7 +259,7 @@ fn default_filename_for_platform(version: &str, url: &str) -> String {
   let ver = clean_version(version);
   match crate::platform::current_platform_name() {
     "macos" => format!("MusePrime_{ver}_macos.app.tar.gz"),
-    "windows" => format!("MusePrime_{ver}_x64-setup.exe"),
+    "windows" => format!("MusePrime_{ver}_x64.msi"),
     "android" => format!("MusePrime_{ver}_android.apk"),
     "ios" => format!("MusePrime_{ver}_ios.ipa"),
     _ => format!("MusePrime_{ver}.bin"),
@@ -278,7 +278,12 @@ fn select_github_asset<'a>(assets: &'a [GithubAsset], platform: &str) -> Option<
       }),
     "windows" => assets
       .iter()
-      .find(|a| a.name.to_ascii_lowercase().ends_with("-setup.exe"))
+      .find(|a| a.name.to_ascii_lowercase().ends_with(".msi"))
+      .or_else(|| {
+        assets
+          .iter()
+          .find(|a| a.name.to_ascii_lowercase().ends_with("-setup.exe"))
+      })
       .or_else(|| {
         assets
           .iter()
@@ -859,23 +864,37 @@ async fn install_windows_update(
     .and_then(|n| n.to_str())
     .unwrap_or("")
     .to_ascii_lowercase();
-  if !lower_name.ends_with(".exe") {
+  if lower_name.ends_with(".msi") {
+    emit_progress(
+      app,
+      "installing",
+      downloaded,
+      Some(downloaded),
+      Some(100),
+      "Launching MSI installer...",
+    );
+    std::process::Command::new("msiexec")
+      .arg("/i")
+      .arg(dest_path)
+      .arg("/qb")
+      .spawn()
+      .map_err(|e| format!("Failed to launch MSI installer: {e}"))?;
+  } else if lower_name.ends_with(".exe") {
+    emit_progress(
+      app,
+      "installing",
+      downloaded,
+      Some(downloaded),
+      Some(100),
+      "正在启动安装程序...",
+    );
+    std::process::Command::new(dest_path)
+      .args(["/P", "/UPDATE", "/R"])
+      .spawn()
+      .map_err(|e| format!("启动安装程序失败: {e}"))?;
+  } else {
     return Err("不支持的 Windows 安装包格式".to_string());
   }
-
-  emit_progress(
-    app,
-    "installing",
-    downloaded,
-    Some(downloaded),
-    Some(100),
-    "正在启动安装程序...",
-  );
-
-  std::process::Command::new(dest_path)
-    .args(["/P", "/UPDATE", "/R"])
-    .spawn()
-    .map_err(|e| format!("启动安装程序失败: {e}"))?;
 
   let msg = "已启动安装程序，正在退出并完成替换...";
   emit_progress(app, "ready", downloaded, Some(downloaded), Some(100), msg);
