@@ -4062,11 +4062,8 @@ impl SessionManager {
       let pro = is_official
         && acct.plan.eq_ignore_ascii_case("pro")
         && (acct.plan_expires_at_ms == 0 || acct.plan_expires_at_ms > now_ms());
-      let loc = if self.ui_english.load(Ordering::Relaxed) {
-        "en"
-      } else {
-        "zh-CN"
-      };
+      let loc = "en";
+      let _ = self.ui_english.load(Ordering::Relaxed);
       (tok, pro, loc)
     };
     let _ = crate::observability::flush_telemetry_once(
