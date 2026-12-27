@@ -1340,19 +1340,15 @@ async fn set_app_language(
     return Err("Only the account manager can change the app language".to_string());
   }
   let english = match language.as_str() {
-    "en" => true,
-    "zh-CN" => false,
+    "en" | "bn" => true,
     _ => return Err("Unsupported app language".to_string()),
   };
   app.state::<Arc<SessionManager>>().set_ui_language(english);
 
   #[cfg(desktop)]
   {
-    let (toggle, quit, tooltip) = if english {
-      ("Show / Hide Window", "Quit Our AI Hub", "Our AI Hub · AI Account Manager")
-    } else {
-      ("显示 / 隐藏窗口", "退出 Our AI Hub", "Our AI Hub · AI 助手账号切换器")
-    };
+    let (toggle, quit, tooltip) = ("Show / Hide Window", "Quit Our AI Hub", "Our AI Hub · AI Account Manager");
+    let _ = english;
     let items = app.state::<TrayItems>();
     items.toggle.set_text(toggle).map_err(|err| err.to_string())?;
     items.quit.set_text(quit).map_err(|err| err.to_string())?;
