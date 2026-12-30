@@ -66,7 +66,6 @@ import {
   isPrivacyLocked,
   isPrivacyModalOpen,
   isPrivacyPinEnabled,
-  openPrivacyLockModal,
   renderCategoryFilterBar,
   renderPrimeBroadcastView,
   renderPrimeCompareView,
@@ -74,18 +73,9 @@ import {
   renderPrivacyLockOverlay,
   renderPrivacyPinModal,
   renderProviderBrandBadge,
-  setBroadcastPromptDraft,
   type PrimeSitePreset,
 } from "./prime_hub";
-import {
-  bindPrimeProEvents,
-  initPrimeProState,
-  isPrimeProModalOpen,
-  openPrimeProModal,
-  renderPrimeProModals,
-} from "./prime_pro";
 initPrimeHubState();
-initPrimeProState();
 import {
   attachLiquidLens,
   animateModalMorphClose,
@@ -3628,7 +3618,6 @@ function syncDesktopOverlayActive(): void {
     desktopTab === "compare" ||
     isPrivacyLocked() ||
     isPrivacyModalOpen() ||
-    isPrimeProModalOpen() ||
     Boolean(findDesktopExtensionTab(desktopTab)?.hidesNativeWebview) ||
     !isDesktopSplitLeftVisible();
   if (lastSyncedDesktopOverlayActive === shouldHide) return;
@@ -4695,7 +4684,6 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
           <button class="lg-topbar-chip ${desktopTab === "chats" ? "active" : ""}" data-desktop-tab="chats" type="button">Chats</button>
           <button class="lg-topbar-chip ${desktopTab === "broadcast" ? "active" : ""}" data-desktop-tab="broadcast" type="button">Broadcast</button>
           <button class="lg-topbar-chip ${desktopTab === "compare" ? "active" : ""}" data-desktop-tab="compare" type="button">Compare</button>
-          <button class="lg-topbar-chip" data-ph-action="open-byok" type="button">API Studio</button>
           <button class="lg-topbar-chip ${desktopTab === "contacts" ? "active" : ""}" data-desktop-tab="contacts" type="button">${tHtml("通讯录")}</button>
           <button class="lg-topbar-chip ${desktopTab === "pools" ? "active" : ""}" data-desktop-tab="pools" type="button">${tHtml("代理池")}</button>
           <button class="lg-topbar-chip ${desktopTab === "notes" ? "active" : ""}" data-desktop-tab="notes" type="button">${tHtml("笔记本")}</button>
@@ -4715,6 +4703,17 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
           <button class="glass-seg-btn icon-pill ${themeMode === "dark" ? "active" : ""}" data-appearance-theme="dark" title="${tHtml("夜晚")}" type="button">${ICON_THEME_DARK}</button>
           <button class="glass-seg-btn icon-pill ${themeMode === "system" ? "active" : ""}" data-appearance-theme="system" title="${tHtml("跟随系统")}" type="button">${ICON_THEME_SYSTEM}</button>
         </div>
+        ${(() => {
+          const acct = state.cloudAccount;
+          const loggedIn = Boolean(acct?.loggedIn);
+          const acctName = acct?.username?.trim() || "";
+          const initial = acctName ? acctName[0].toUpperCase() : "U";
+          const isPro = isEffectiveAccountPro(state);
+          if (!loggedIn) {
+            return `<button id="open-account-btn" class="glass-account-pill" title="${tHtml("登录或注册叠号账号")}" type="button"><span class="glass-account-icon">${ICON_ME}</span><span>${tHtml("登录")}</span></button>`;
+          }
+          return `<button id="open-account-btn" class="glass-account-pill is-logged-in" title="${tHtml("管理叠号账号：{0}", acctName)}" type="button"><span class="glass-account-avatar">${escapeHtml(initial)}</span><span class="glass-account-name">${escapeHtml(acctName)}</span>${isPro ? `<span class="account-pro-badge">PRO</span>` : ""}</button>`;
+        })()}
         <button id="sync-btn" class="glass-icon-pill ${syncInd?.dotClass === "online" ? "active" : ""}" title="${escapeHtml(syncInd ? syncInd.tooltip : t("多端加密同步"))}" type="button">${ICON_SYNC}</button>
         ${updateState.result?.hasUpdate ? `<button id="check-update-btn" class="lg-topbar-chip active" title="${tHtml("发现新版本")}" type="button">${tHtml("更新")}</button>` : ""}
         ${winControls}
@@ -9633,16 +9632,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
               <span class="ph-adv-sub">${tHtml("Optional · Proxy, Time zone, Cookie")}</span>
             </summary>
             <div class="ph-adv-body">
-              <div class="ph-proxy-guide">
-                <div class="ph-proxy-guide-title">🌍 Country / IP Block or Session Expired?</div>
-                <div class="ph-proxy-guide-text">
-                  For Claude, Grok, or Muse blocks: turn on a device VPN (ProtonVPN / 1.1.1.1 WARP) <strong>OR</strong> assign a dedicated proxy below for this account only.
-                </div>
-                <div class="ph-proxy-guide-codes">
-                  <code>http://user:pass@ip:port</code>
-                  <code>socks5://ip:port</code>
-                </div>
-              </div>
               ${advancedFieldsHtml}
             </div>
           </details>
@@ -11718,6 +11707,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       }
     }
     const quickCmds: Array<{ label: string; tag: string; action: string }> = [
+      { label: state.cloudAccount?.loggedIn ? t("管理叠号账号与设备") : t("登录 / 注册叠号账号"), tag: t("账号"), action: "open-account" },
       { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
       { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
       { label: t("加入 AI 交流群"), tag: t("社区"), action: "open-community" },
@@ -12836,17 +12826,49 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
     </div>
     <div class="mobile-im-scroll">
       <div class="me-scroll-content">
-        <button class="me-profile-card is-clickable" data-ph-action="open-security" type="button">
-          ${renderAppLogoSvg("me-profile-logo")}
-          <div class="me-profile-meta">
-            <div class="me-profile-title-row">
-              <span class="me-profile-name">Our AI Hub</span>
-              <span class="account-pro-badge is-pro">∞ Free &amp; Open Source</span>
-            </div>
-            <div class="me-profile-sub">${state.accounts.length} AI accounts · ${state.groupChats.length} groups · 100% Local-First (No Login Needed)</div>
-          </div>
-          <span class="me-cell-arrow">›</span>
-        </button>
+        ${(() => {
+          const acct = state.cloudAccount;
+          const loggedIn = Boolean(acct?.loggedIn);
+          const acctName = acct?.username?.trim() || "";
+          const initial = acctName ? acctName[0].toUpperCase() : "D";
+          const isPro = isEffectiveAccountPro(state);
+          const showProUi = shouldShowProAccountUi(state);
+          const expMs = acct?.planExpiresAtMs || proLicenseStatus?.expiresAtMs || 0;
+          const expLabel = formatAccountExpiryLabel(expMs);
+          if (!loggedIn) {
+            return `
+              <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
+                ${renderAppLogoSvg("me-profile-logo")}
+                <div class="me-profile-meta">
+                  <div class="me-profile-name">${tHtml("登录 / 注册叠号账号")}</div>
+                  <div class="me-profile-sub">${tHtml(showProUi ? "{0} 个账号 · {1} 个群聊 · 多端同步与会员权益" : "{0} 个账号 · {1} 个群聊 · 多端云同步与设备管理", state.accounts.length, state.groupChats.length)}</div>
+                </div>
+                <span class="me-login-cta">${tHtml("登录")}</span>
+              </button>
+            `;
+          }
+          return `
+            <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
+              <div class="me-profile-avatar">${escapeHtml(initial)}</div>
+              <div class="me-profile-meta">
+                <div class="me-profile-title-row">
+                  <span class="me-profile-name">${escapeHtml(acctName)}</span>
+                  ${
+                    showProUi
+                      ? `<span class="account-pro-badge ${isPro ? "is-pro" : "is-free"}">${isPro ? "PRO" : tHtml("免费版")}</span>`
+                      : ""
+                  }
+                </div>
+                <div class="me-profile-sub">${
+                  showProUi && isPro && expLabel
+                    ? tHtml("Pro 到期：{0} · {1} 个 AI 账号", expLabel, state.accounts.length)
+                    : tHtml("{0} · {1} 个账号 · {2} 个群聊", acct?.isOfficial ? t("官方服务") : t("自建服务"), state.accounts.length, state.groupChats.length)
+                }</div>
+              </div>
+              <span class="me-cell-arrow">›</span>
+            </button>
+          `;
+        })()}
 
         <div class="me-section-title">${tHtml("账号与协作")}</div>
         <div class="me-section">
@@ -12857,31 +12879,6 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
               <span class="me-cell-sub">${isPrivacyPinEnabled() ? "Active · 4-digit PIN protects your AI sessions" : "Protect all logged-in AI accounts with a local PIN"}</span>
             </span>
             <span class="me-cell-val">${isPrivacyPinEnabled() ? "On" : "Off"}</span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button class="me-cell" data-ph-action="open-bug" type="button">
-            <span class="me-cell-icon" style="font-size:17px;">🐞</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">Report Bug &amp; Live Fix Status</span>
-              <span class="me-cell-sub">Send directly to developer (no login) or track daily fixes</span>
-            </span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button class="me-cell" data-ph-action="open-vault" type="button">
-            <span class="me-cell-icon" style="font-size:17px;">✨</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">Live Prompt &amp; Skill Vault</span>
-              <span class="me-cell-sub">Viral Cartoon prompts &amp; AI skills auto-updated live</span>
-            </span>
-            <span class="me-cell-val">Live</span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button class="me-cell" data-ph-action="open-backup" type="button">
-            <span class="me-cell-icon" style="font-size:17px;">💾</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">1-Tap Backup &amp; Restore</span>
-              <span class="me-cell-sub">Save or restore all accounts &amp; sessions encrypted locally</span>
-            </span>
             <span class="me-cell-arrow">›</span>
           </button>
           <button id="open-dashboard-btn" class="me-cell" type="button">
@@ -16307,7 +16304,6 @@ function render(): void {
           ${renderDownloadToast()}
           ${renderModal(snapshot, provider)}
           ${renderPrivacyPinModal()}
-          ${renderPrimeProModals(snapshot, isPrivacyPinEnabled())}
           ${renderPrivacyLockOverlay()}
         </div>
       `;
@@ -16358,7 +16354,6 @@ function render(): void {
           ${renderDownloadToast()}
           ${renderModal(snapshot, provider)}
           ${renderPrivacyPinModal()}
-          ${renderPrimeProModals(snapshot, isPrivacyPinEnabled())}
           ${renderPrivacyLockOverlay()}
         </div>
       `;
@@ -16442,7 +16437,6 @@ function render(): void {
         ${renderDownloadToast()}
         ${renderModal(snapshot, provider)}
         ${renderPrivacyPinModal()}
-          ${renderPrimeProModals(snapshot, isPrivacyPinEnabled())}
         ${renderPrivacyLockOverlay()}
       </div>
     `;
@@ -17248,122 +17242,6 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       });
     },
     onLockStateChange: () => {
-      syncDesktopOverlayActive();
-    },
-    reloginAccount: async (pid: string, uuid: string) => {
-      if (!isMobilePlatform(state.platform)) {
-        changeDesktopTab("chats");
-      }
-      viewMode = "provider";
-      clearUnreadForTarget(unreadKeyForAccount(pid as ProviderId, uuid));
-      await callCommand("switch_account", { providerId: pid, uuid });
-      await callCommand("reload_account", { providerId: pid, uuid });
-      syncDesktopOverlayActive();
-      if (snapshot) {
-        snapshot.notice = "Session refreshed — sign in if prompted";
-        rerenderPreservingScroll();
-      }
-    },
-    openByokStudio: () => {
-      openPrimeProModal("byok");
-      syncDesktopOverlayActive();
-      rerenderPreservingScroll();
-    },
-    openGuideModal: () => {
-      openPrimeProModal("guide");
-      syncDesktopOverlayActive();
-      rerenderPreservingScroll();
-    },
-    openSecurityModal: () => {
-      openPrimeProModal("security");
-      syncDesktopOverlayActive();
-      rerenderPreservingScroll();
-    },
-    openBugModal: () => {
-      openPrimeProModal("bug");
-      syncDesktopOverlayActive();
-      rerenderPreservingScroll();
-    },
-    openVaultModal: () => {
-      openPrimeProModal("vault");
-      syncDesktopOverlayActive();
-      rerenderPreservingScroll();
-    },
-    openBackupModal: () => {
-      openPrimeProModal("backup");
-      syncDesktopOverlayActive();
-      rerenderPreservingScroll();
-    },
-    deleteAccount: async (pid: string, uuid: string) => {
-      const acc = state.accounts.find((a) => a.providerId === pid && a.uuid === uuid);
-      if (acc) {
-        await setModal({ kind: "remove", account: acc });
-      }
-    },
-  });
-
-  bindPrimeProEvents(state, {
-    rerender: () => rerenderPreservingScroll(),
-    showToast: (text: string) => {
-      if (snapshot) {
-        snapshot.notice = text;
-        rerenderPreservingScroll();
-      }
-    },
-    openExternalUrl: (url: string) => {
-      void invoke("open_external_url", { url }).catch(() => {
-        window.open(url, "_blank", "noopener,noreferrer");
-      });
-    },
-    saveToNotebook: async (title: string, content: string) => {
-      await callCommand("upsert_note", {
-        id: null,
-        title,
-        content,
-        tags: ["API Studio"],
-        pinned: false,
-        sourceLabel: "Our AI Hub API Studio",
-      });
-    },
-    savePromptTemplate: async (title: string, shortcut: string, content: string) => {
-      await callCommand("save_prompt_template", {
-        id: null,
-        shortcut,
-        title,
-        content,
-      });
-    },
-    usePromptInBroadcast: (prompt: string) => {
-      setBroadcastPromptDraft(prompt);
-      if (isMobilePlatform(state.platform)) {
-        mobileTab = "broadcast";
-      } else {
-        changeDesktopTab("broadcast");
-      }
-      rerenderPreservingScroll();
-    },
-    refreshState: async () => {
-      await callCommand("get_manager_state");
-    },
-    openPrivacyLock: () => {
-      openPrivacyLockModal();
-      syncDesktopOverlayActive();
-      rerenderPreservingScroll();
-    },
-    openAddAccount: () => {
-      void setModal({
-        kind: "add",
-        providerId: provider.id,
-        draft: "",
-        proxyDraft: "",
-        proxyViaRelayDraft: false,
-        proxyPoolIdDraft: "",
-        proxyPoolNodeIdDraft: "",
-        timezoneDraft: "",
-        cookieDraft: "",
-      });
-    },
-    syncOverlay: () => {
       syncDesktopOverlayActive();
     },
   });
