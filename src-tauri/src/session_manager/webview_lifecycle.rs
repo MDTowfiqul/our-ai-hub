@@ -1379,18 +1379,22 @@ impl SessionManager {
       let ql = q.to_ascii_lowercase();
       if ql.contains("response-content-disposition=")
         || ql.contains("content-disposition=")
+        || ql.contains("rscd=")
         || ql.contains("download=")
         || ql.contains("filename=")
         || ql.contains("attachment")
         || ql.contains("dl=1")
+        || ql.contains("media_grant=")
         || ql.contains("x-amz-signature=")
         || ql.contains("x-goog-signature=")
         || ql.contains("ossaccesskeyid=")
+        || (ql.contains("sig=") && ql.contains("sv="))
       {
         return true;
       }
     }
-    false
+    let path_low = url.path().to_ascii_lowercase();
+    path_low.contains("/media/raw/") || path_low.contains("/fs/raw/")
   }
 
   #[cfg(desktop)]
@@ -2055,6 +2059,7 @@ impl SessionManager {
     #[cfg(not(target_os = "macos"))]
     {
       let _ = parsed_uuid;
+      let _ = std::fs::create_dir_all(profile_dir);
       builder = builder.data_directory(profile_dir.to_path_buf());
     }
 
@@ -2184,8 +2189,18 @@ impl SessionManager {
       },
     ).await?;
     #[cfg(not(windows))]
-    let webview = main_win.add_child(build(), init_pos, init_size)
-      .map_err(|error| format!("创建独立账号视图失败: {error}"))?;
+    let webview = {
+      let mut wv_builder = build();
+      #[cfg(target_os = "linux")]
+      if let Some(parsed_proxy) = proxy_url.clone() {
+        let effective = crate::proxy_bridge::resolve_local_http_proxy(&parsed_proxy)
+          .unwrap_or(parsed_proxy);
+        wv_builder = wv_builder.proxy_url(effective);
+      }
+      main_win
+        .add_child(wv_builder, init_pos, init_size)
+        .map_err(|error| format!("创建独立账号视图失败: {error}"))?
+    };
 
     let (effective_zoom, keep_behind, keep_offscreen_win) = {
       let locked = self.inner.lock().await;
